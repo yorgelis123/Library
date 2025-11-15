@@ -1,0 +1,182 @@
+Diseña y desarrolla un sistema web básico para la gestión de una pequeña biblioteca.
+La aplicación debe permitir la administración de libros, autores y los préstamos
+realizados a usuarios. El sistema debe ser capaz de crear su propia estructura de base
+de datos relacional y ofrecer una interfaz CRUD (CREAR, LEER, ACTUALIZAR,
+ELIMINAR), para libros y autores, además de gestionar y visualizar los préstamos.
+Requisitos:
+1. Formular el análisis de requerimientos funcional para que pueda realizar un inicio de
+sesión de usuario y también registros de nuevos usuarios; además de cumplir con la
+estructuración de la lógica de negocio para toda la información que se requiere en el
+desarrollo del sistema.
+2. Realizar una normalización de la base de datos con sus tres formas normales para que
+sea escalable y mantenible.
+3. Documentar todas las clases, métodos, propiedades y elementos que tengan dentro del
+código, sea en las vistas, el controlador, el modelo, el index y, además, realizar la
+documentación general del sistema.
+4. Subir a un repositorio de git (público), en su usuario personal, manejando los
+comentarios, nombres, archivos y todo de manera correcta.
+
+Análisis de Requerimientos Funcionales (ARF)
+Requerimiento Funcional:
+
+-Usuario:
+el  sistema permite iniciar sesion al sistema, despues de iniciar sesion el sistema permite a los nuevos usuarios registrarse proporcionando:
+-nombre.
+-usuario.
+-clave.
+-estado. 
+
+-Inicio de Sesión (Login):
+El sistema permitir a los usuarios registrados acceder mediante su usuario y contraseña.
+
+Cierre de Sesión (Salir): 
+El usuario puede cerrar su sesión activa.
+
+Restricción de Acceso: 
+Solo los usuarios autenticados deben poder acceder a las funciones de administración (CRUD de Libros, Autores y Préstamos).
+
+Gestión de la Biblioteca (Lógica de Negocio):
+
+CRUB Usuarios:
+-Requerimiento Funcional:
+Crear Usuario: Registrar un nuevo usuario (nombre, usuario,contraseña,estado).
+Listar Usuarios: Mostrar una lista de todos los usuarios.
+Editar Usuarios: Modificar la información de un usuario existente.
+Eliminar Usuarios: Eliminar un usuario. (Debe validar: no se puede eliminar ningun datos asi que lo inhabilitamos).
+
+CRUD de Autores:
+-Requerimiento Funcional:
+Crear Autor: Registrar un nuevo autor (nombre,estado).
+Listar Autores: Mostrar una lista de todos los autores.
+Editar Autor: Modificar la información de un autor existente.
+Eliminar Autor: Eliminar un autor. (Debe validar: no se puede eliminar ningun datos asi que lo inhabilitamos).
+
+CRUD de Libros:
+-Requerimiento Funcional:
+Crear Libros: Registrar un nuevo libro (nombre,autor,estado).
+Listar Libros: Mostrar una lista de libros, incluyendo el nombre del autor.
+Editar Libro: Modificar la información de un libro existente.
+Eliminar Libro: Eliminar un libro. (Debe validar: no se puede eliminar ningun datos asi que lo inhabilitamos).
+
+Gestión de Préstamos:
+-Requerimiento Funcional:
+Registrar Préstamo: Asignar un libro disponible a un usuario, registrando la fecha de préstamo y la fecha de devolución estimada.
+Listar Préstamos: Visualizar todos los préstamos, indicando el título del libro, el usuario y el estado ('Activo' o 'Devuelto').
+Registrar Devolución: Actualizar el estado de un préstamo a 'Devuelto' y registrar la fecha de devolución real.
+Disponibilidad: El sistema debe asegurar que solo se puedan prestar libros cuya cantidad disponible sea mayor a cero.
+
+
+Estructura de la Base de Datos:
+
+-Usuarios (Users):
+
+id_Users (INT, PK, AUTO_INCREMENT)
+name(VARCHAR (100) NOT NULL)
+username (VARCHAR (20) NOT NULL)
+password (VARCHAR(100) NOT NULL)
+state int(11) NOT NULL DEFAULT 1
+
+-Autores (Authors):
+
+id (INT, PK, AUTO_INCREMENT)
+nombre (VARCHAR(100) NOT NULL)
+state int(11) NOT NULL DEFAULT 1
+
+-Libros (Books):
+
+id (INT, PK, AUTO_INCREMENT)
+name (VARCHAR(100) NOT NULL)
+id_Author (INT, FK)
+state int(11) NOT NULL DEFAULT 1
+
+
+-Prestamos (Loans):
+
+id_Loan (INT, PK, AUTO_INCREMENT)
+id_Book (INT, FK)
+id_User (INT, FK)
+date_Loan (DATE)
+date_Return (DATE)
+state int(11) NOT NULL DEFAULT 1
+
+-Normalización de la Base de Datos (1FN, 2FN, 3FN)
+La normalización garantiza que la base de datos sea eficiente, consistente, escalable y mantenible. Partiremos de las tablas propuestas y aplicaremos las tres primeras Formas Normales.
+
+Primera Forma Normal (1FN):
+
+-Regla: Eliminar grupos repetitivos y asegurar que todos los atributos contengan valores atómicos (un solo valor por celda).
+    -Acción: Ya que cada libro tiene un solo autor y cada préstamo es una fila única, la estructura inicial es generalmente atómica. Separaremos las entidades principales para cumplir también con 2FN/3FN.
+
+-Segunda Forma Normal (2FN):
+    -Regla: Debe estar en 1FN y todos los atributos no clave deben depender por completo de toda la clave primaria (aplicable a claves compuestas).
+	    -Acción: En la tabla Loans (clave compuesta id_Book + id_User si se usara, o simplemente id_Loan como PK), si el título del libro estuviera allí, dependería solo de id_Book, no de toda la clave. Separamos estas dependencias parciales:
+		    Se crean las tablas:
+
+                authors: (id_Author PK, name, state)
+
+                Books: (id_Book PK, name, id_Author FK, state)
+
+                users: (id_User PK, name, user, email, password,state)
+
+                loans: (id_Loan PK, id_Book FK, id_user FK, date_Loan, date_Return, state)
+
+-Tercera Forma Normal (3FN):
+    -Regla: Debe estar en 2FN y eliminar las dependencias transitivas (atributos no clave que dependen de otros atributos no clave).
+
+    Verificación:
+
+        -En la tabla Books, name, id_Authir dependen de id_Book. No hay dependencias transitivas. Cumple 3FN.
+		-En la tabla authors, name dependen de id_Author. Cumple 3FN.
+		-En la tabla users, todos los atributos dependen de id_User. Cumple 3FN.
+		-En la tabla loans, los atributos de fecha y estado dependen de id_loans. Cumple 3FN.
+
+Documentación del Código (PHP & MVC):
+
+    -Objetivo del Sistema: Gestión de CRUD para Libros(Books), Autores(Authors) y Préstamos(loans).
+
+	-Tecnologías Usadas: PHP (versión), MySQL, HTML5, CSS3, JavaScript.
+
+	-Arquitectura: Patrón Modelo-Vista-Controlador (MVC).
+
+	-Estructura de Carpetas: Breve descripción de cada carpeta
+	/Library
+        /Config
+            /App
+                Autoload.php
+				Conexion.php
+                Controller.php
+				Query.php
+				Views.php
+		Config.php
+        /controllers
+            Authors.php
+            Books.php
+            Home.php
+            Users.php
+			Loans.php
+        /models
+            AuthorsModel.php
+            BooksModal.php
+            HomeModal.php
+            UsersModal.php
+			LoansModal.php
+        /views
+            /Authors
+                index.php
+            /Books
+                index.php
+            /Template
+                footer.php
+                header.php
+            /Users
+                index.php
+			/Loans
+                index.php
+            index.php
+        index.php
+        .htaccess
+
+
+lOGIN:
+USERS: admin
+PASSWORD: admin
